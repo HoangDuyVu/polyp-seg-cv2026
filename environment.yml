@@ -1,0 +1,20 @@
+name: polyp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # RTX 50-series (Blackwell, vd. RTX 5060) cần wheel CUDA 12.8 trở lên (cu128).
+      # cu128 cũng chạy được trên GPU đời cũ như T4 (Kaggle). Xem pytorch.org/get-started/locally
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch
+      - torchvision
+      - albumentations
+      - opencv-python-headless
+      - numpy
+      - pandas
+      - tqdm
+      - tensorboard
+      - pyyaml
+# Khi môi trường đã chạy ổn trên server, pin version bằng: pip freeze > requirements.lock.txt
