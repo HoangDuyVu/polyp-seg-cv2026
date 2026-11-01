@@ -52,6 +52,10 @@ Kết luận:
 - FP32 chỉ chạy được batch 4. Batch 16 với AMP vừa VRAM nhưng chậm hơn batch 8.
 - Backbone lớn (DINOv2/SAM2) cần đóng băng backbone hoặc chạy trên Kaggle T4.
 
+## Truy cập máy GPU của nhóm
+
+Xem [HUONG_DAN_SERVER.md](HUONG_DAN_SERVER.md): vào mạng Tailscale, SSH, VS Code Remote, quy ước dùng GPU.
+
 ## Quy ước
 
 - `main` chỉ chứa code đã chạy được; mỗi người làm trên nhánh riêng và mở pull request.
