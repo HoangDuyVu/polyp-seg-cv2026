@@ -111,6 +111,9 @@ def main():
     ap.add_argument("--warmup", type=int, default=5)
     ap.add_argument("--n-train", type=int, default=1450, help="so anh train de uoc tinh epoch")
     ap.add_argument("--out", default="pilot_results.csv")
+    ap.add_argument("--mem-frac", type=float, default=0.9,
+                    help="gioi han VRAM PyTorch duoc dung; vuot qua se bao OOM thay vi "
+                         "tran sang RAM he thong (Windows sysmem fallback, rat cham)")
     a = ap.parse_args()
 
     assert torch.cuda.is_available(), "Khong thay GPU (kiem tra driver / PyTorch CUDA)"
@@ -118,10 +121,12 @@ def main():
     print(f"GPU: {props.name} | VRAM {props.total_memory / 1e9:.1f} GB | "
           f"torch {torch.__version__} | CUDA {torch.version.cuda}")
     torch.backends.cudnn.benchmark = True
+    torch.cuda.set_per_process_memory_fraction(a.mem_frac, 0)
 
     rows = []
     for amp, cl in [(False, False), (True, False), (True, True)]:
         for bs in a.batch_sizes:
+            print(f"-> dang do batch={bs} amp={amp} channels_last={cl} ...", flush=True)
             try:
                 r = run(bs, amp, cl, a.size, a.iters, a.warmup, a.n_train)
             except torch.cuda.OutOfMemoryError:

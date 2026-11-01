@@ -3,32 +3,15 @@
 Polyp Segmentation trên ảnh nội soi đại tràng (2D medical image segmentation).
 Project môn Computer Vision của nhóm 3 người, kết thúc bằng paper chuẩn IEEE và source code tái lập được.
 
-## Cấu trúc repo
-
-```
-polyp-seg-cv2026/
-├── configs/          # file yaml cho từng thí nghiệm
-├── data/             # chỉ chứa hướng dẫn/script tải dữ liệu (KHÔNG commit ảnh)
-├── datasets/         # Dataset, augmentation
-├── models/           # baseline và model của nhóm
-├── utils/            # loss, metric (Dice, mIoU), logger
-├── splits/           # danh sách train/val/test (commit để cả nhóm dùng chung)
-├── scripts/          # pilot_gpu.py, train.sh, eval.sh
-├── environment.yml   # môi trường conda
-└── README.md
-```
-
 ## Cài đặt môi trường
+
+Yêu cầu: GPU NVIDIA, driver hỗ trợ CUDA 12.8 (RTX 50-series cần driver 570 trở lên), Miniconda.
 
 ```bash
 conda env create -f environment.yml
 conda activate polyp
 python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
 ```
-
-Mặc định `environment.yml` dùng wheel PyTorch CUDA 12.8 (`cu128`), cần cho GPU RTX 50-series
-(Blackwell, vd. RTX 5060; thường đòi driver NVIDIA 570 trở lên) và vẫn chạy được trên T4 (Kaggle).
-Nếu cần bản khác, đổi `cu128` cho phù hợp (xem https://pytorch.org/get-started/locally/).
 
 ## Đo pilot GPU (VRAM, thời gian/epoch)
 
@@ -38,29 +21,38 @@ python scripts/pilot_gpu.py --size 352 --batch-sizes 4 8 16 32 --n-train 1450
 
 Kết quả lưu vào `pilot_results.csv`. Script dùng dữ liệu giả lập nên chỉ đo phần tính toán trên GPU.
 
-## Tái lập kết quả
-
-Điền vào mục này khi chốt môi trường server:
+## Môi trường đã kiểm chứng
 
 | Mục | Giá trị |
 | --- | --- |
-| GPU | |
+| GPU | NVIDIA GeForce RTX 5060 (8 GB), Windows |
 | Driver | |
-| CUDA (PyTorch) | |
-| PyTorch | |
-| Python | |
-| Seed | |
+| CUDA (PyTorch) | 12.8 |
+| PyTorch | 2.11.0+cu128 |
+| Python | 3.10 |
 
-## Quy ước làm việc
+## Kết quả pilot GPU (01.11.2026)
 
-- `main` chỉ chứa code đã chạy được. Mỗi người làm trên nhánh riêng (ví dụ `feat/<tên>-<việc>`), mở pull request để nhóm xem trước khi gộp.
-- Không commit dữ liệu, checkpoint, log huấn luyện (đã có trong `.gitignore`).
-- Mọi thí nghiệm có một file cấu hình trong `configs/` và ghi lại seed.
+U-Net 64 kênh (dựng sẵn trong script), ảnh 352×352, dữ liệu giả lập, ước tính cho 1450 ảnh/epoch.
+Chỉ đo phần tính toán trên GPU, chưa tính thời gian đọc ảnh.
 
-## Thành viên
+| Chế độ | Batch | VRAM reserved (GB) | Ảnh/giây | Giây/epoch |
+| --- | --- | --- | --- | --- |
+| FP32 | 4 | 6,89 | 19,7 | 73,5 |
+| FP32 | 8 | tràn VRAM | — | — |
+| FP32 | 16 | OOM | — | — |
+| AMP | 4 | 2,90 | 36,4 | 39,8 |
+| **AMP** | **8** | **5,04** | **38,2** | **37,9** |
+| AMP | 16 | 7,22 | 31,9 | 45,5 |
+| AMP + channels_last | 4 / 8 / 16 | 2,61 / 4,95 / 7,22 | 8,8–9,5 | 152–165 |
 
-| Thành viên | Vai trò |
-| --- | --- |
-| Hoàng Duy Vũ | Hạ tầng, training pipeline, demo |
-| | |
-| | |
+Kết luận:
+- Mặc định dùng **AMP, batch 8** (khoảng 5 GB VRAM, khoảng 38 giây/epoch, tức khoảng 1 giờ cho 100 epoch).
+- Không dùng channels_last (chậm khoảng 4 lần trên máy này).
+- FP32 chỉ chạy được batch 4. Batch 16 với AMP vừa VRAM nhưng chậm hơn batch 8.
+- Backbone lớn (DINOv2/SAM2) cần đóng băng backbone hoặc chạy trên Kaggle T4.
+
+## Quy ước
+
+- `main` chỉ chứa code đã chạy được; mỗi người làm trên nhánh riêng và mở pull request.
+- Không commit dữ liệu, checkpoint, log huấn luyện (xem `.gitignore`).

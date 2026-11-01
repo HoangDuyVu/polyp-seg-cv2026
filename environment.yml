@@ -8,8 +8,8 @@ dependencies:
       # RTX 50-series (Blackwell, vd. RTX 5060) cần wheel CUDA 12.8 trở lên (cu128).
       # cu128 cũng chạy được trên GPU đời cũ như T4 (Kaggle). Xem pytorch.org/get-started/locally
       - --extra-index-url https://download.pytorch.org/whl/cu128
-      - torch
-      - torchvision
+      - torch>=2.7
+      - torchvision>=0.22
       - albumentations
       - opencv-python-headless
       - numpy
