@@ -1,0 +1,5 @@
+logs/
+__pycache__/
+.pytest_cache/
+video/shots/
+video/out/

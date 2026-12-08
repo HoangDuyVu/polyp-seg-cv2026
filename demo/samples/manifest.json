@@ -1,0 +1,230 @@
+[
+  {
+    "id": "clinicdb_205",
+    "dataset": "ClinicDB",
+    "domain": "seen",
+    "image": "images/clinicdb_205.png",
+    "mask": "masks/clinicdb_205.png",
+    "label": "Miền seen",
+    "label_en": "Seen domain",
+    "note": "CVC-ClinicDB/205.png (ca định tính trong paper)",
+    "note_en": "CVC-ClinicDB/205.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ClinicDB",
+      "file": "205.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.86689793682673,
+      "pranet": 0.0
+    }
+  },
+  {
+    "id": "colondb_356",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_356.png",
+    "mask": "masks/colondb_356.png",
+    "label": "Polyp rất nhỏ",
+    "label_en": "Very small polyp",
+    "note": "CVC-ColonDB/356.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/356.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "356.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.7914818101153505,
+      "pranet": 0.0
+    }
+  },
+  {
+    "id": "colondb_309",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_309.png",
+    "mask": "masks/colondb_309.png",
+    "label": "Polyp lớn, miền unseen",
+    "label_en": "Large polyp, unseen domain",
+    "note": "CVC-ColonDB/309.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/309.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "309.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.8109777809428856,
+      "pranet": 0.0
+    }
+  },
+  {
+    "id": "etis_149",
+    "dataset": "ETIS",
+    "domain": "unseen",
+    "image": "images/etis_149.png",
+    "mask": "masks/etis_149.png",
+    "label": "ETIS",
+    "label_en": "ETIS",
+    "note": "ETIS-LaribPolypDB/149.png (ca định tính trong paper)",
+    "note_en": "ETIS-LaribPolypDB/149.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "ETIS-LaribPolypDB",
+      "file": "149.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.9327616160869404,
+      "pranet": 0.3532256162283288
+    }
+  },
+  {
+    "id": "cvc300_151",
+    "dataset": "CVC-300",
+    "domain": "unseen",
+    "image": "images/cvc300_151.png",
+    "mask": "masks/cvc300_151.png",
+    "label": "CVC-300",
+    "label_en": "CVC-300",
+    "note": "CVC-300/151.png (ca định tính trong paper)",
+    "note_en": "CVC-300/151.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-300",
+      "file": "151.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.9315275726686597,
+      "pranet": 0.9472910026967394
+    }
+  },
+  {
+    "id": "colondb_379",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_379.png",
+    "mask": "masks/colondb_379.png",
+    "label": "Ca SCOPE dự đoán sai",
+    "label_en": "SCOPE fails",
+    "note": "CVC-ColonDB/379.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/379.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "379.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.09835824732801998,
+      "pranet": 0.0
+    }
+  },
+  {
+    "id": "clinicdb_429",
+    "dataset": "ClinicDB",
+    "domain": "seen",
+    "image": "images/clinicdb_429.png",
+    "mask": "masks/clinicdb_429.png",
+    "label": "Ca điển hình",
+    "label_en": "Typical case",
+    "note": "CVC-ClinicDB/429.png (ca định tính trong paper)",
+    "note_en": "CVC-ClinicDB/429.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ClinicDB",
+      "file": "429.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.9558626839054837,
+      "pranet": 0.9536299178013428
+    }
+  },
+  {
+    "id": "colondb_206",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_206.png",
+    "mask": "masks/colondb_206.png",
+    "label": "Polyp rất nhỏ",
+    "label_en": "Very small polyp",
+    "note": "CVC-ColonDB/206.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/206.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "206.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.8923008455718736,
+      "pranet": 0.6749842072015161
+    }
+  },
+  {
+    "id": "colondb_338",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_338.png",
+    "mask": "masks/colondb_338.png",
+    "label": "Polyp lớn, miền unseen",
+    "label_en": "Large polyp, unseen domain",
+    "note": "CVC-ColonDB/338.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/338.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "338.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.877239617675003,
+      "pranet": 0.7643335836358607
+    }
+  },
+  {
+    "id": "cvc300_152",
+    "dataset": "CVC-300",
+    "domain": "unseen",
+    "image": "images/cvc300_152.png",
+    "mask": "masks/cvc300_152.png",
+    "label": "PraNet tốt hơn",
+    "label_en": "PraNet does better",
+    "note": "CVC-300/152.png (ca định tính trong paper)",
+    "note_en": "CVC-300/152.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-300",
+      "file": "152.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.7128133122217907,
+      "pranet": 0.9359166666666666
+    }
+  },
+  {
+    "id": "colondb_205",
+    "dataset": "ColonDB",
+    "domain": "unseen",
+    "image": "images/colondb_205.png",
+    "mask": "masks/colondb_205.png",
+    "label": "Cả hai model đều sai",
+    "label_en": "Both models fail",
+    "note": "CVC-ColonDB/205.png (ca định tính trong paper)",
+    "note_en": "CVC-ColonDB/205.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "CVC-ColonDB",
+      "file": "205.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.43796220213640097,
+      "pranet": 0.4304780876494024
+    }
+  },
+  {
+    "id": "etis_92",
+    "dataset": "ETIS",
+    "domain": "unseen",
+    "image": "images/etis_92.png",
+    "mask": "masks/etis_92.png",
+    "label": "Hai model ngang nhau",
+    "label_en": "Models on par",
+    "note": "ETIS-LaribPolypDB/92.png (ca định tính trong paper)",
+    "note_en": "ETIS-LaribPolypDB/92.png (qualitative case in the paper)",
+    "source": {
+      "dataset_folder": "ETIS-LaribPolypDB",
+      "file": "92.png"
+    },
+    "recorded_dice_352_448": {
+      "scope": 0.8027198998238181,
+      "pranet": 0.793466296834412
+    }
+  }
+]
