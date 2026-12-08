@@ -83,7 +83,9 @@ với engine torch ở cổng 8000, Chrome, ffmpeg và Python có Pillow + numpy
 node demo\video\capture.mjs
 python demo\video\make_video.py
 ```
-Kết quả: `demo\video\out\polyp-demo.mp4` (1920×1080, khoảng 105 giây). Ảnh chụp và video không commit.
+Kết quả: `demo\video\out\polyp-demo.mp4` (1920×1080, khoảng 105 giây). Ảnh chụp không commit;
+hai video thành phẩm (`polyp-demo.mp4`, `polyp-tutorial-en.mp4`) có commit sẵn dù `video/out/` bị ignore, nên dựng
+lại thì git sẽ thấy chúng thay đổi.
 Số liệu trên phụ đề được ghi cứng trong `make_video.py`; nếu đổi checkpoint phải sửa lại cho khớp.
 
 Video hướng dẫn sử dụng (tiếng Anh, không có âm thanh), cùng điều kiện như trên:
