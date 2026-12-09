@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scope-polyp"
+version = "1.0.0"
+description = "Reproduction code for PVT-PraNet and SCOPE (polyp segmentation, CS412 2026)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.1", "numpy>=1.24", "pillow>=10.0", "pyyaml>=6.0",
+                "safetensors>=0.4", "huggingface_hub>=0.23"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["scope_polyp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

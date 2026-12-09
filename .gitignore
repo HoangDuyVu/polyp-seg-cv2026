@@ -28,3 +28,12 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Reproduction package: data, weights and outputs stay outside git
+/data/
+/pretrained/
+/release/
+/results/
+/predictions/
+*.safetensors
+*.egg-info/

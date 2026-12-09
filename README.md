@@ -1,62 +1,174 @@
-# polyp-seg-cv2026
+# Polyp Segmentation — PVT-PraNet and SCOPE
 
-Polyp Segmentation trên ảnh nội soi đại tràng (2D medical image segmentation).
-Project môn Computer Vision của nhóm 3 người, kết thúc bằng paper chuẩn IEEE và source code tái lập được.
+Code for the CS412 (Computer Vision, 2026) study of coarse-to-fine polyp segmentation in
+colonoscopy images. This repository contains a self-contained, tested implementation of the
+two models in the report, the training recipe and the evaluation protocol, so that every
+number reported for these models can be reproduced from the released checkpoints:
 
-## Cài đặt môi trường
+* **PVT-PraNet** — PraNet with a PVTv2-B2 encoder and PraNet's linear coarse head.
+* **SCOPE** — the same network with the *residual semantic head* (RSH) as coarse head.
 
-Yêu cầu: GPU NVIDIA, driver hỗ trợ CUDA 12.8 (RTX 50-series cần driver 570 trở lên), Miniconda.
+The two models differ only in the head that produces the first prediction `c0`; encoder,
+decoder, reverse-attention refinement, data, loss, optimizer and evaluation are identical.
 
-```bash
-conda env create -f environment.yml
-conda activate polyp
-python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+## Results
+
+Foreground Dice (%) on the five standard test sets. Final output `c3`, inputs resized to 352
+and 448 px with the logits averaged, threshold 0.5; mean over images per dataset, *mean* is
+the unweighted mean over datasets.
+
+| Model | Kvasir | CVC-ClinicDB | CVC-300 | CVC-ColonDB | ETIS-LaribPolypDB | Mean (352/448) | Mean (352 only) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PVT-PraNet | 92.83 | 91.44 | 89.82 | 81.03 | 79.73 | 86.97 | 86.55 |
+| SCOPE | 92.66 | 93.25 | 89.80 | 80.82 | 79.00 | **87.11** | 87.01 |
+
+Released checkpoints (private Hugging Face repository
+[`tduongvn/scope-polyp`](https://huggingface.co/tduongvn/scope-polyp)):
+
+| Model | Coarse head | Head parameters | Total parameters | Selected epoch | Internal validation |
+| --- | --- | --- | --- | --- | --- |
+| PVT-PraNet | linear 1×1 convolution | 97 | 33.12 M | 94 / 100 | 0.9368 |
+| SCOPE | RSH | 5,985 (4,609 folded) | 33.13 M | 47 / 99 | 0.9360 |
+
+## Repository layout
+
+```
+scope_polyp/            reproduction package
+  models/pvtv2.py       PVTv2-B2 encoder
+  models/decoder.py     RFB, parallel partial decoder, reverse attention (PraNet)
+  models/heads.py       linear head, RSH and its folded inference form
+  models/network.py     PVT-PraNet / SCOPE network
+  data.py               split, training / validation / test datasets
+  losses.py             structure loss
+  training.py           multi-scale training recipe
+  evaluation.py         test protocol and validation routine
+  checkpoints.py        release format, Hugging Face download, research-checkpoint conversion
+configs/                training configurations of the released runs
+splits/                 development split and test manifest with the SHA-256 of every file
+tools/                  command-line entry points (data check, train, evaluate, export, predict, benchmark)
+tests/                  unit tests
+docs/                   reproducibility notes and GPU pilot measurements
+demo/                   web demo (see demo/README.md)
 ```
 
-## Đo pilot GPU (VRAM, thời gian/epoch)
+## Installation
+
+Python ≥ 3.10 and a CUDA GPU (evaluation also runs on CPU, slowly). Install PyTorch for your
+CUDA version from <https://pytorch.org/get-started/locally>, then:
 
 ```bash
-python scripts/pilot_gpu.py --size 352 --batch-sizes 4 8 16 32 --n-train 1450
+pip install -r requirements.txt
+hf auth login        # access to the private Hugging Face repository
 ```
 
-Kết quả lưu vào `pilot_results.csv`. Script dùng dữ liệu giả lập nên chỉ đo phần tính toán trên GPU.
+The released runs used PyTorch 2.11.0 (CUDA 12.8) on an NVIDIA GeForce RTX 5060 (8 GB).
+The project's conda environment (`environment.yml`) also satisfies these requirements after
+`pip install safetensors huggingface_hub`.
 
-## Môi trường đã kiểm chứng
+## Data
 
-| Mục | Giá trị |
-| --- | --- |
-| GPU | NVIDIA GeForce RTX 5060 (8 GB), Windows |
-| Driver | |
-| CUDA (PyTorch) | 12.8 |
-| PyTorch | 2.11.0+cu128 |
-| Python | 3.10 |
+Use the training and test sets released with PraNet
+(<https://github.com/DengPingFan/PraNet>, section *Downloading necessary data*) and place them
+as follows:
 
-## Kết quả pilot GPU (01.11.2026)
+```
+data/
+  TrainDataset/{images,masks}                  1,450 images (Kvasir-SEG + CVC-ClinicDB)
+  TestDataset/Kvasir/{images,masks}              100
+  TestDataset/CVC-ClinicDB/{images,masks}         62
+  TestDataset/CVC-300/{images,masks}              60
+  TestDataset/CVC-ColonDB/{images,masks}         380
+  TestDataset/ETIS-LaribPolypDB/{images,masks}   196
+```
 
-U-Net 64 kênh (dựng sẵn trong script), ảnh 352×352, dữ liệu giả lập, ước tính cho 1450 ảnh/epoch.
-Chỉ đo phần tính toán trên GPU, chưa tính thời gian đọc ảnh.
+Check every file against the manifests and download the ImageNet PVTv2-B2 weights used to
+initialize the encoder:
 
-| Chế độ | Batch | VRAM reserved (GB) | Ảnh/giây | Giây/epoch |
-| --- | --- | --- | --- | --- |
-| FP32 | 4 | 6,89 | 19,7 | 73,5 |
-| FP32 | 8 | tràn VRAM | — | — |
-| FP32 | 16 | OOM | — | — |
-| AMP | 4 | 2,90 | 36,4 | 39,8 |
-| **AMP** | **8** | **5,04** | **38,2** | **37,9** |
-| AMP | 16 | 7,22 | 31,9 | 45,5 |
-| AMP + channels_last | 4 / 8 / 16 | 2,61 / 4,95 / 7,22 | 8,8–9,5 | 152–165 |
+```bash
+python tools/prepare_data.py --data-root data --weights
+```
 
-Kết luận:
-- Mặc định dùng **AMP, batch 8** (khoảng 5 GB VRAM, khoảng 38 giây/epoch, tức khoảng 1 giờ cho 100 epoch).
-- Không dùng channels_last (chậm khoảng 4 lần trên máy này).
-- FP32 chỉ chạy được batch 4. Batch 16 với AMP vừa VRAM nhưng chậm hơn batch 8.
-- Backbone lớn (DINOv2/SAM2) cần đóng băng backbone hoặc chạy trên Kaggle T4.
+The training pool is split at image level by `splits/development_v1.csv` into 1,305 training
+and 145 internal validation images. The test sets are used only for the final evaluation.
 
-## Truy cập máy GPU của nhóm
+## Evaluation
 
-Xem [HUONG_DAN_SERVER.md](HUONG_DAN_SERVER.md): vào mạng Tailscale, SSH, VS Code Remote, quy ước dùng GPU.
+```bash
+python tools/evaluate.py --release pvt-pranet --data-root data --out results/pvt-pranet --check
+python tools/evaluate.py --release scope      --data-root data --out results/scope      --check
+```
 
-## Quy ước
+`--release` downloads the checkpoint from the Hugging Face repository; `--checkpoint` takes a
+local `.safetensors` file or a `best.pt` written by training. The script writes per-image
+Dice/IoU and a summary for the coarse (`c0`) and final (`c3`) outputs at 352, 352/448 and
+256/352/448 px. `--check` compares the result with the report (tolerance 0.01 points) and
+exits with an error otherwise.
 
-- `main` chỉ chứa code đã chạy được; mỗi người làm trên nhánh riêng và mở pull request.
-- Không commit dữ liệu, checkpoint, log huấn luyện (xem `.gitignore`).
+## Training
+
+```bash
+python tools/train.py configs/pvt_pranet_ms100.yaml --data-root data
+python tools/train.py configs/scope_ms100.yaml      --data-root data
+```
+
+Recipe (MS-100, from the released Polyp-PVT code): batch 16 at 352 px, each batch presented at
+256, 352 and 448 px with one AdamW update per size (lr 1e-4, weight decay 1e-4), structure loss
+on all four outputs, element-wise gradient clamping at 0.5, no augmentation. After every epoch
+the model is scored on the internal validation split and the best checkpoint is kept. Training
+resumes from `last.pt` if interrupted.
+
+Export a trained model to the release format and evaluate it:
+
+```bash
+python tools/export_checkpoint.py runs/scope_ms100/best.pt --model scope --out release/scope/model.safetensors
+python tools/evaluate.py --checkpoint release/scope/model.safetensors --data-root data
+```
+
+Retraining reproduces the recipe, not the exact weights: shuffling, stochastic depth and
+non-deterministic CUDA kernels make runs differ. The exact settings of the released runs are
+documented in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Inference and model cost
+
+```bash
+python tools/predict.py --release scope --input path/to/images --out predictions
+python tools/benchmark.py --release scope
+```
+
+```python
+from scope_polyp import from_pretrained
+
+model = from_pretrained("scope").eval().cuda()
+c0, c1, c2, c3 = model(image)   # image: (N, 3, H, W), ImageNet-normalized, H and W multiples of 32
+mask = c3 >= 0
+```
+
+For deployment the RSH can be replaced by its folded form (`model.head = model.head.fold()`,
+in eval mode), which gives identical logits with fewer parameters.
+
+## Verification
+
+```bash
+python -m pytest
+```
+
+The unit tests cover output shapes, parameter counts, the exactness of the RSH folding, the
+structure loss against the released formulation, the metric, the checkpoint conversion and the
+split manifests. On the training machine the package was also compared with the original
+experiment code: identical logits for both checkpoints (maximum absolute difference 0.0),
+identical training data, the recorded validation scores and the reported test Dice. Details
+are in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Team resources
+
+* GPU server access: [HUONG_DAN_SERVER.md](HUONG_DAN_SERVER.md).
+* Conda environment: `environment.yml`; GPU pilot measurements: [docs/gpu_pilot.md](docs/gpu_pilot.md).
+* Branches: `main` holds working code only; work on a feature branch and open a pull request.
+  Data, checkpoints and training logs are never committed (see `.gitignore`).
+
+## Acknowledgements and licenses
+
+This work builds on PraNet (Fan et al., MICCAI 2020), Polyp-PVT (Dong et al., CAAI AIR 2023)
+and PVTv2 (Wang et al., CVMJ 2022). Adapted code and its licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The datasets are not redistributed. The
+models are for research and teaching only and are not intended for clinical use.
