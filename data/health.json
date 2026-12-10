@@ -1,0 +1,15 @@
+{
+ "status": "ok",
+ "engine": "static",
+ "device": "cuda",
+ "gpu": {
+  "name": "NVIDIA GeForce RTX 5060"
+ },
+ "generated": "2026-12-09",
+ "models_loaded": [
+  "pranet",
+  "polyp-pvt",
+  "pvt-pranet",
+  "scope"
+ ]
+}
