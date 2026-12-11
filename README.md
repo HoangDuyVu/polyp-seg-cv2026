@@ -31,10 +31,10 @@ the unweighted mean over datasets.
 Released checkpoints (Hugging Face repository
 [`tduongvn/scope-polyp`](https://huggingface.co/tduongvn/scope-polyp)):
 
-| Model | Coarse head | Head parameters | Total parameters | Selected epoch | Internal validation |
+| Model | Coarse head | Head parameters (released form) | Total parameters (released form) | Selected epoch | Internal validation |
 | --- | --- | --- | --- | --- | --- |
-| PVT-PraNet | linear 1×1 convolution | 97 | 33.12 M | 94 / 100 | 0.9368 |
-| SCOPE | RSH | 5,985 (4,609 folded) | 33.13 M | 47 / 99 | 0.9360 |
+| PVT-PraNet | linear 1×1 convolution | 97 | 33.12 M | 94 | 0.9368 |
+| SCOPE | RSH | 5,985 (4,609 folded) | 33.13 M | 47 | 0.9360 |
 
 Parameters are counted on the released checkpoints. Table II of the paper counts the training
 form of the network, which also holds the unused stride-4 encoder adapter (16,384 parameters)
@@ -125,11 +125,14 @@ python tools/train.py configs/pvt_pranet_ms100.yaml --data-root data
 python tools/train.py configs/scope_ms100.yaml      --data-root data
 ```
 
-Recipe (MS-100, from the released Polyp-PVT code): batch 16 at 352 px, each batch presented at
-256, 352 and 448 px with one AdamW update per size (lr 1e-4, weight decay 1e-4), structure loss
-on all four outputs, element-wise gradient clamping at 0.5, no augmentation. After every epoch
-the model is scored on the internal validation split and the best checkpoint is kept. Training
-resumes from `last.pt` if interrupted.
+Both configurations follow the MS-100 recipe of the paper (Section IV-B and IV-C), taken from
+the released Polyp-PVT code: batch 16 at 352 px without gradient accumulation, each batch
+presented at 256, 352 and 448 px with one AdamW update per size (lr 1e-4, weight decay 1e-4),
+structure loss on all four outputs, element-wise gradient clamping at 0.5, no augmentation,
+100 epochs, seed 42, FP32 with TF32 disabled. After every epoch the model is scored on the
+internal validation split and the best checkpoint is kept. Training resumes from `last.pt` if
+interrupted. The run behind the released SCOPE checkpoint differed from this protocol in seed,
+TF32 and number of epochs; see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 Export a trained model to the release format and evaluate it:
 

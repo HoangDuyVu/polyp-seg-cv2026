@@ -1,8 +1,9 @@
 # SCOPE: PVTv2-B2 encoder with the residual semantic coarse head (RSH).
-# Multi-scale recipe MS-100. The released run used the Polyp-PVT epoch loop
-# range(1, 100), i.e. 99 epochs; the released checkpoint is epoch 47.
+# Multi-scale recipe MS-100 as specified in the paper (Section IV-B and IV-C): 100 epochs,
+# seed 42, FP32 with TF32 disabled. The run that produced the released checkpoint (epoch 47)
+# differed in seed, TF32 and number of epochs; see docs/REPRODUCIBILITY.md, Section 3.
 model: scope
-epochs: 99
+epochs: 100
 batch_size: 16
 train_size: 352
 scales: [256, 352, 448]
@@ -11,9 +12,7 @@ weight_decay: 1.0e-4
 grad_clip: 0.5
 seed: 42
 num_workers: 4
-# The released run kept the PyTorch defaults: TF32 convolutions (cuDNN) enabled,
-# TF32 matrix products disabled. It set no explicit seed; seed 42 is used here.
-cudnn_allow_tf32: true
+cudnn_allow_tf32: false
 matmul_allow_tf32: false
 data_root: data
 split_file: splits/development_v1.csv

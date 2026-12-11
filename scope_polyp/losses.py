@@ -8,9 +8,11 @@ __all__ = ["structure_loss", "deep_supervision_loss"]
 
 
 def structure_loss(pred: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-    """Boundary-weighted IoU loss plus binary cross-entropy, as in the released code.
+    """PraNet structure loss: boundary-weighted BCE plus weighted IoU (paper, Section III-C).
 
-    The released implementation calls ``binary_cross_entropy_with_logits(..., reduce='none')``.
+    The weighting of the BCE term has no effect in the released PraNet and Polyp-PVT code,
+    which every run of the paper used: it calls
+    ``binary_cross_entropy_with_logits(..., reduce='none')``.
     PyTorch interprets the legacy ``reduce`` argument as a boolean, so this evaluates to the
     *mean* (unweighted) BCE; the subsequent weighting by ``weit`` therefore leaves it
     unchanged. We reproduce that behaviour explicitly and keep the same arithmetic, so

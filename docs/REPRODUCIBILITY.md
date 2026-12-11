@@ -21,24 +21,38 @@ the training pool and of the test sets is pinned by SHA-256 in `splits/`.
 
 ## 2. Training recipe (MS-100)
 
-Both models use the multi-scale recipe of the released Polyp-PVT code with no change
-other than the coarse head:
+The paper (Section IV-B and IV-C) specifies the multi-scale recipe of the released
+Polyp-PVT code, identical for both models apart from the coarse head. The configurations in
+`configs/` implement it:
 
 * ImageNet-1k PVTv2-B2 encoder (`pvt_v2_b2.pth`), stochastic depth 0.1; decoder and head
   with PyTorch default initialization.
-* Batch 16 at 352 × 352, no data augmentation; masks resized bilinearly (soft targets).
+* Batch 16 at 352 × 352 without gradient accumulation, no data augmentation; masks resized
+  bilinearly (soft targets).
 * Every batch is presented at 256, 352 and 448 px (bilinear, `align_corners=True`) with one
   optimizer update per size.
-* Loss: sum over the four outputs `c0 … c3` of the PraNet structure loss. As in the
-  released code, the BCE term is an unweighted mean (see `scope_polyp/losses.py`).
+* Loss: sum over the four outputs `c0 … c3` of the PraNet structure loss, boundary-weighted
+  BCE plus weighted IoU (paper, Section III-C). In the released PraNet and Polyp-PVT code,
+  which every run of the paper used, the BCE weighting has no effect: the call
+  `binary_cross_entropy_with_logits(..., reduce='none')` returns the unweighted mean BCE.
+  This package keeps that behaviour so that the loss values are identical
+  (see `scope_polyp/losses.py`).
 * AdamW, learning rate 1e-4 (constant), weight decay 1e-4; gradients clamped element-wise
   to ±0.5.
+* 100 epochs, seed 42, FP32 with TF32 disabled for convolutions and matrix products.
 
 ## 3. Lineage of the released checkpoints
 
+The PVT-PraNet checkpoint was trained exactly as specified in Section 2. The run that produced
+the SCOPE checkpoint deviated from it in three settings, recorded below: it set no seed, it kept
+the PyTorch default of cuDNN convolutions in TF32, and it ran 99 epochs, because the epoch loop
+of the released Polyp-PVT script is `range(1, 100)` (the selected epoch, 47, lies well inside
+both schedules). These settings concern only how the weights were obtained. Every test number
+of the paper and of this repository is computed from the released weights with TF32 disabled.
+
 | | PVT-PraNet | SCOPE |
 | --- | --- | --- |
-| Coarse head | linear 1×1 convolution (97 parameters) | residual semantic head, RSH (5,985 parameters; 4,609 after folding) |
+| Coarse head | linear 1×1 convolution (97 parameters) | residual semantic head, RSH (14,497 parameters in training form; 5,985 in the released form; 4,609 after folding) |
 | Epochs trained | 100 (a 20-epoch run continued to 100 from its saved model, optimizer and RNG state) | 99 (the epoch loop of the released Polyp-PVT script, `range(1, 100)`) |
 | Selected epoch | 94 | 47 |
 | Internal validation score | 0.93680 | 0.93603 |
@@ -47,9 +61,9 @@ other than the coarse head:
 | Data-loader workers | 0 | 4 |
 | Research checkpoint SHA-256 | `0db7b56a…f5eede0` | `fa54e1d8…f54e748d` |
 
-The configurations in `configs/` reproduce these settings; the SCOPE configuration uses
-seed 42 because the original run did not set one. With no data augmentation, the number of
-data-loader workers does not change the data.
+The configurations in `configs/` follow the protocol of the paper (Section 2), not the
+deviations of the SCOPE run. With no data augmentation, the number of data-loader workers
+does not change the data.
 
 Hardware and software of the released runs: NVIDIA GeForce RTX 5060 (8 GB), Windows,
 PyTorch 2.11.0 with CUDA 12.8.

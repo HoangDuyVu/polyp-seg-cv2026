@@ -1,5 +1,6 @@
 # PVT-PraNet: PraNet with a PVTv2-B2 encoder and the original linear coarse head.
-# Multi-scale recipe MS-100 (paper, Section IV-B). Released checkpoint: epoch 94.
+# Multi-scale recipe MS-100 as specified in the paper (Section IV-B and IV-C): 100 epochs,
+# seed 42, FP32 with TF32 disabled. The released checkpoint (epoch 94) used these settings.
 model: pvt-pranet
 epochs: 100
 batch_size: 16
@@ -10,7 +11,6 @@ weight_decay: 1.0e-4
 grad_clip: 0.5
 seed: 42
 num_workers: 4
-# The released run disabled TF32 for convolutions and matrix products.
 cudnn_allow_tf32: false
 matmul_allow_tf32: false
 data_root: data
