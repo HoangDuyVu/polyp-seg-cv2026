@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "scope-polyp"
 version = "1.0.0"
-description = "Reproduction code for PVT-PraNet and SCOPE (polyp segmentation, CS412 2026)"
+description = "Code of \"What Closes the Gap from PraNet to Polyp-PVT?\": PVT-PraNet and SCOPE polyp segmentation"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.1", "numpy>=1.24", "pillow>=10.0", "pyyaml>=6.0",

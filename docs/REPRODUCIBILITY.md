@@ -63,7 +63,11 @@ conversion renames modules and removes only tensors that cannot influence any ou
 * for SCOPE, the low-level branch of the fusion head (`conv5.low`, `conv5.filter`), whose
   output is replaced by zeros in the RSH configuration.
 
-PVT-PraNet keeps 733 of 734 tensors and SCOPE 751 of 759. The released files are
+PVT-PraNet keeps 733 of 734 tensors and SCOPE 751 of 759. The removed tensors hold 16,384
+parameters (the adapter) and, for SCOPE, 8,512 more (the low-level branch). This is why the
+paper, which counts the training form, reports 33.14 M and 33.15 M parameters (Table II) and
+14,497 parameters for the unfolded SCOPE head, while the released checkpoints have 33.12 M and
+33.13 M, with 5,985 head parameters. The released files are
 `safetensors` with the model name, epoch, validation score and the SHA-256 of the research
 checkpoint in their metadata.
 
@@ -94,7 +98,7 @@ a difference between the implementations.
 
 ## 6. Expected results
 
-`tools/evaluate.py --check` compares a released checkpoint with Table I of the report
+`tools/evaluate.py --check` compares a released checkpoint with Table I of the paper
 (tolerance 0.01 points). Foreground Dice (%), final output `c3`, threshold 0.5:
 
 | Model | Kvasir | CVC-ClinicDB | CVC-300 | CVC-ColonDB | ETIS-LaribPolypDB | Mean (352/448) | Mean (352 only) |
