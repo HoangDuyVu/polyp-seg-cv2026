@@ -1,9 +1,15 @@
-# Polyp Segmentation — PVT-PraNet and SCOPE
+# What Closes the Gap from PraNet to Polyp-PVT?
 
-Code for the CS412 (Computer Vision, 2026) study of coarse-to-fine polyp segmentation in
-colonoscopy images. This repository contains a self-contained, tested implementation of the
-two models in the report, the training recipe and the evaluation protocol, so that every
-number reported for these models can be reproduced from the released checkpoints:
+**A Controlled Study of Coarse-to-Fine Polyp Segmentation**
+
+Tung-Duong Le-Duc, Thanh-Nhan Nguyen, Duy-Vu Hoang — University of Science, VNU-HCM, Ho Chi Minh City, Vietnam
+
+[Project page](https://hoangduyvu.github.io/polyp-seg-cv2026) ·
+[Checkpoints on Hugging Face](https://huggingface.co/tduongvn/scope-polyp)
+
+Code of the paper for its two final models. This repository contains a self-contained, tested
+implementation of these models, their training recipe and the evaluation protocol, so that
+every number the paper reports for them can be reproduced from the released checkpoints:
 
 * **PVT-PraNet** — PraNet with a PVTv2-B2 encoder and PraNet's linear coarse head.
 * **SCOPE** — the same network with the *residual semantic head* (RSH) as coarse head.
@@ -13,7 +19,7 @@ decoder, reverse-attention refinement, data, loss, optimizer and evaluation are 
 
 ## Results
 
-Foreground Dice (%) on the five standard test sets. Final output `c3`, inputs resized to 352
+Foreground Dice (%) on the five standard test sets (Table I of the paper). Final output `c3`, inputs resized to 352
 and 448 px with the logits averaged, threshold 0.5; mean over images per dataset, *mean* is
 the unweighted mean over datasets.
 
@@ -25,10 +31,15 @@ the unweighted mean over datasets.
 Released checkpoints (Hugging Face repository
 [`tduongvn/scope-polyp`](https://huggingface.co/tduongvn/scope-polyp)):
 
-| Model | Coarse head | Head parameters | Total parameters | Selected epoch | Internal validation |
+| Model | Coarse head | Head parameters (released form) | Total parameters (released form) | Selected epoch | Internal validation |
 | --- | --- | --- | --- | --- | --- |
-| PVT-PraNet | linear 1×1 convolution | 97 | 33.12 M | 94 / 100 | 0.9368 |
-| SCOPE | RSH | 5,985 (4,609 folded) | 33.13 M | 47 / 99 | 0.9360 |
+| PVT-PraNet | linear 1×1 convolution | 97 | 33.12 M | 94 | 0.9368 |
+| SCOPE | RSH | 5,985 (4,609 folded) | 33.13 M | 47 | 0.9360 |
+
+Parameters are counted on the released checkpoints. Table II of the paper counts the training
+form of the network, which also holds the unused stride-4 encoder adapter (16,384 parameters)
+and, for SCOPE, the inactive low-level branch of the head (14,497 head parameters before
+folding): 33.14 M for PVT-PraNet and 33.15 M for SCOPE. Neither part affects any output.
 
 ## Repository layout
 
@@ -104,8 +115,8 @@ python tools/evaluate.py --release scope      --data-root data --out results/sco
 `--release` downloads the checkpoint from the Hugging Face repository; `--checkpoint` takes a
 local `.safetensors` file or a `best.pt` written by training. The script writes per-image
 Dice/IoU and a summary for the coarse (`c0`) and final (`c3`) outputs at 352, 352/448 and
-256/352/448 px. `--check` compares the result with the report (tolerance 0.01 points) and
-exits with an error otherwise.
+256/352/448 px. `--check` compares the result with the paper (tolerance 0.01 points) and
+exits with an error otherwise; the reference values are those of Table I of the paper.
 
 ## Training
 
@@ -114,11 +125,14 @@ python tools/train.py configs/pvt_pranet_ms100.yaml --data-root data
 python tools/train.py configs/scope_ms100.yaml      --data-root data
 ```
 
-Recipe (MS-100, from the released Polyp-PVT code): batch 16 at 352 px, each batch presented at
-256, 352 and 448 px with one AdamW update per size (lr 1e-4, weight decay 1e-4), structure loss
-on all four outputs, element-wise gradient clamping at 0.5, no augmentation. After every epoch
-the model is scored on the internal validation split and the best checkpoint is kept. Training
-resumes from `last.pt` if interrupted.
+Both configurations follow the MS-100 recipe of the paper (Section IV-B and IV-C), taken from
+the released Polyp-PVT code: batch 16 at 352 px without gradient accumulation, each batch
+presented at 256, 352 and 448 px with one AdamW update per size (lr 1e-4, weight decay 1e-4),
+structure loss on all four outputs, element-wise gradient clamping at 0.5, no augmentation,
+100 epochs, seed 42, FP32 with TF32 disabled. After every epoch the model is scored on the
+internal validation split and the best checkpoint is kept. Training resumes from `last.pt` if
+interrupted. The run behind the released SCOPE checkpoint differed from this protocol in seed,
+TF32 and number of epochs; see [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
 Export a trained model to the release format and evaluate it:
 
@@ -161,6 +175,18 @@ split manifests. On the training machine the package was also compared with the 
 experiment code: identical logits for both checkpoints (maximum absolute difference 0.0),
 identical training data, the recorded validation scores and the reported test Dice. Details
 are in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Citation
+
+```bibtex
+@misc{leduc2026closes,
+  title        = {What Closes the Gap from PraNet to Polyp-PVT? A Controlled Study of Coarse-to-Fine Polyp Segmentation},
+  author       = {Le-Duc, Tung-Duong and Nguyen, Thanh-Nhan and Hoang, Duy-Vu},
+  year         = {2026},
+  howpublished = {\url{https://github.com/HoangDuyVu/polyp-seg-cv2026}},
+  note         = {Preprint}
+}
+```
 
 ## Contributing
 
