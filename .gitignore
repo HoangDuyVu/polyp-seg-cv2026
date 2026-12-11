@@ -1,6 +1,9 @@
-# Dữ liệu và kết quả huấn luyện (để ngoài git)
-data/raw/
-data/processed/
+# Data, weights and run outputs stay outside git
+/data/
+/pretrained/
+/release/
+/results/
+/predictions/
 runs/
 checkpoints/
 outputs/
@@ -9,16 +12,17 @@ wandb/
 *.pth
 *.pt
 *.ckpt
-pilot_results.csv
+*.safetensors
 
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .ipynb_checkpoints/
 .pytest_cache/
 .mypy_cache/
 
-# Môi trường
+# Environments
 .venv/
 venv/
 .env
@@ -28,12 +32,3 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Reproduction package: data, weights and outputs stay outside git
-/data/
-/pretrained/
-/release/
-/results/
-/predictions/
-*.safetensors
-*.egg-info/

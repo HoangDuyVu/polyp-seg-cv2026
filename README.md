@@ -47,8 +47,7 @@ configs/                training configurations of the released runs
 splits/                 development split and test manifest with the SHA-256 of every file
 tools/                  command-line entry points (data check, train, evaluate, export, predict, benchmark)
 tests/                  unit tests
-docs/                   reproducibility notes and GPU pilot measurements
-demo/                   web demo (see demo/README.md)
+docs/                   reproducibility notes
 ```
 
 ## Installation
@@ -60,9 +59,14 @@ CUDA version from <https://pytorch.org/get-started/locally>, then:
 pip install -r requirements.txt
 ```
 
+or, with conda (PyTorch wheels for CUDA 12.8 included):
+
+```bash
+conda env create -f environment.yml
+conda activate scope-polyp
+```
+
 The released runs used PyTorch 2.11.0 (CUDA 12.8) on an NVIDIA GeForce RTX 5060 (8 GB).
-The project's conda environment (`environment.yml`) also satisfies these requirements after
-`pip install safetensors huggingface_hub`.
 
 ## Data
 
@@ -158,12 +162,10 @@ experiment code: identical logits for both checkpoints (maximum absolute differe
 identical training data, the recorded validation scores and the reported test Dice. Details
 are in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
 
-## Team resources
+## Contributing
 
-* GPU server access: [HUONG_DAN_SERVER.md](HUONG_DAN_SERVER.md).
-* Conda environment: `environment.yml`; GPU pilot measurements: [docs/gpu_pilot.md](docs/gpu_pilot.md).
-* Branches: `main` holds working code only; work on a feature branch and open a pull request.
-  Data, checkpoints and training logs are never committed (see `.gitignore`).
+`main` holds tested code only. Work on a feature branch, run `python -m pytest`, and open a
+pull request. Data, checkpoints and training outputs are never committed (see `.gitignore`).
 
 ## Acknowledgements and licenses
 

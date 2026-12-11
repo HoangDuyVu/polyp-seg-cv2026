@@ -1,9 +1,0 @@
-# Thư viện cho server demo (cài vào môi trường chạy uvicorn, ví dụ conda env `polyp`).
-# Server KHÔNG cần torch: model chạy trong tiến trình con bằng Python của môi trường eval của nhóm.
-fastapi>=0.110
-uvicorn[standard]>=0.29
-python-multipart>=0.0.9
-pyyaml>=6.0
-numpy>=1.24
-opencv-python-headless>=4.8
-# Chỉ cần khi chạy test: pytest, httpx
