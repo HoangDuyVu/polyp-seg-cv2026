@@ -16,17 +16,31 @@ torch:
   sizes: [352, 448]
 
 models:
-  - id: scope
-    name: SCOPE
-    encoder: PVTv2-B2
-    recipe: MS-100
-    note: "Checkpoint chọn theo validation (epoch 47): Honly-best.pt"
-    paper_mean_dice: 87.11
-    has_stages: true
   - id: pranet
     name: PraNet
     encoder: Res2Net-50-v1b
     recipe: SS-20
     note: "Seed 42, checkpoint chọn theo validation (epoch 16): stage1-controlled-seed42/r0"
     paper_mean_dice: 78.67
+    has_stages: true
+  - id: polyp-pvt
+    name: Polyp-PVT
+    encoder: PVTv2-B2
+    recipe: MS-100
+    note: "Công thức gốc của Polyp-PVT; checkpoint chọn theo validation (epoch 84): 84PolypPVT-best.pth. Đánh giá P1 + P2, không có tầng c0..c3"
+    paper_mean_dice: 86.27
+    has_stages: false
+  - id: pvt-pranet
+    name: PVT-PraNet
+    encoder: PVTv2-B2
+    recipe: MS-100
+    note: "Head tuyến tính của PraNet trên PVTv2-B2; checkpoint chọn theo validation (epoch 94): A-best.pt"
+    paper_mean_dice: 86.97
+    has_stages: true
+  - id: scope
+    name: SCOPE
+    encoder: PVTv2-B2
+    recipe: MS-100
+    note: "Checkpoint chọn theo validation (epoch 47): Honly-best.pt"
+    paper_mean_dice: 87.11
     has_stages: true

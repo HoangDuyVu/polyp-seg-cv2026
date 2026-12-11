@@ -5,7 +5,9 @@ import Tooltip, { Legend } from './Tooltip.jsx'
 import { useI18n } from '../i18n.js'
 
 const GROUPS = [...DATASETS.map((d) => ({ name: d.name, domain: d.domain })), { name: 'Mean', domain: null, mean: true }]
-const TICKS = [0, 20, 40, 60, 80, 100]
+// Mọi giá trị Bảng I đều trên 60, nên trục bắt đầu từ 50 để thấy rõ chênh lệch (có ghi chú trên biểu đồ).
+const LO = 50
+const TICKS = [50, 60, 70, 80, 90, 100]
 
 /** Cột nhóm Dice (%) theo tập test. rows: tập con của PAPER_ROWS (giữ thứ tự gốc). */
 export default function PaperChart({ rows = PAPER_ROWS, height = 280, width = 720 }) {
@@ -20,7 +22,7 @@ export default function PaperChart({ rows = PAPER_ROWS, height = 280, width = 72
   const inner = groupW * 0.78
   const gap = 2
   const barW = (inner - gap * (rows.length - 1)) / rows.length
-  const y = (v) => PAD.t + plotH * (1 - v / 100)
+  const y = (v) => PAD.t + plotH * (1 - (Math.max(v, LO) - LO) / (100 - LO))
   const valueOf = (row, g) => (g < DATASETS.length ? row.dice[g] : row.mean)
 
   const tip = hover == null ? null : {
@@ -31,13 +33,16 @@ export default function PaperChart({ rows = PAPER_ROWS, height = 280, width = 72
 
   return (
     <div>
-      <div className="mb-3"><Legend items={rows.map((r) => ({ name: r.model, color: seriesColor(r.id), bold: r.ours }))} /></div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <Legend items={rows.map((r) => ({ name: r.model, color: seriesColor(r.id), bold: r.ours }))} />
+        <span className="text-[11px] text-ink-mute">{t('chart.axisFrom', { v: LO })}</span>
+      </div>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('chart.paperAria')}
           onMouseLeave={() => setHover(null)}>
           {TICKS.map((t) => (
             <g key={t}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? '#C9D0DB' : '#E6EAF1'} />
+              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === LO ? '#C9D0DB' : '#E6EAF1'} />
               <text x={PAD.l - 8} y={y(t) + 4} textAnchor="end" className="fill-ink-mute text-[11px] tabular-nums">{t}</text>
             </g>
           ))}

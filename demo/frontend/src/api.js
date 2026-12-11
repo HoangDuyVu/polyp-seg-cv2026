@@ -27,12 +27,22 @@ async function request(path, options = {}) {
   return body
 }
 
-export const getHealth = () => request('/api/health')
-export const getModels = () => request('/api/models')
-export const getSamples = () => request('/api/samples')
+// Bản tĩnh (npm run build:static): đọc kết quả đã xuất sẵn từ model thật (demo/tools/export_static.py),
+// không cần server; không tải ảnh lên được.
+export const STATIC = import.meta.env.VITE_STATIC === '1'
+// ?v=<thời điểm build>: sau mỗi lần xuất lại dữ liệu, trình duyệt không dùng bản JSON cũ trong cache.
+const data = (name) => request(`${import.meta.env.BASE_URL}data/${name}?v=${__DATA_VERSION__}`)
+
+export const getHealth = () => (STATIC ? data('health.json') : request('/api/health'))
+export const getModels = () => (STATIC ? data('models.json') : request('/api/models'))
+export const getSamples = () => (STATIC ? data('samples.json') : request('/api/samples'))
 
 /** source: { sampleId } hoặc { file }. models: mảng id. */
 export function predict(source, models) {
+  if (STATIC) {
+    if (!source.sampleId) return Promise.reject(new ApiError('static', 0))
+    return data(`predict/${encodeURIComponent(source.sampleId)}.json`)
+  }
   const form = new FormData()
   if (source.sampleId) form.append('sample_id', source.sampleId)
   else form.append('file', source.file)

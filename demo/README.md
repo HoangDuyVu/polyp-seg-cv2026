@@ -34,8 +34,10 @@ Trạng thái hiện tại: **backend và frontend chạy với model thật; Di
 ```bat
 python -m demo.tools.verify_models
 ```
-Lệnh nạp hai model qua đúng đường server dùng, chạy 12 ảnh mẫu và so Dice của đầu ra cuối (c3)
-với Dice nhóm đã ghi trong `results/qualitative-two-scale-v1`. Phải thấy dòng
+Lệnh nạp bốn model (PraNet, Polyp-PVT, PVT-PraNet, SCOPE) qua đúng đường server dùng, chạy 12 ảnh mẫu và so
+Dice của đầu ra cuối với Dice nhóm đã ghi: `results/qualitative-two-scale-v1` (PraNet, Polyp-PVT, SCOPE) và
+`results/A-Honly-best-vs-last-2026-11-24/per-image.csv` (PVT-PraNet). Polyp-PVT không có tầng c0–c3: demo
+trả một mask cuối (P1 + P2, như code gốc). Phải thấy dòng
 `KET QUA: KHOP voi so da ghi cua nhom.` Nếu model không nạp được, xem `demo\logs\worker-<model>.log`.
 
 ## Frontend
@@ -55,7 +57,7 @@ Khi sửa giao diện: để server chạy ở cổng 8000 rồi `npm run dev` t
 python -m uvicorn demo.backend.main:app --host 0.0.0.0 --port 8000
 ```
 Thử nhanh: mở `http://localhost:8000/docs`, hoặc `http://localhost:8000/api/health`.
-Hai model nạp lần lượt trong nền (khoảng vài chục giây); `/api/models` cho biết model nào đã sẵn sàng.
+Bốn model nạp lần lượt trong nền (khoảng một phút); `/api/models` cho biết model nào đã sẵn sàng.
 Mỗi lúc chỉ một lượt suy luận chạy trên GPU. Nếu đang có job train, demo có thể báo hết VRAM.
 
 ## Chế độ mô phỏng (không cần GPU)
@@ -66,6 +68,27 @@ python -m uvicorn demo.backend.main:app --port 8000
 ```
 Ở chế độ này **viền là giả lập** (làm méo ground truth), chỉ dùng để phát triển giao diện.
 Không dùng kết quả của chế độ này cho số liệu hay hình minh hoạ.
+
+## Trang kết quả tĩnh (link đặt trong paper)
+
+Một trang giới thiệu dài, cuộn từ trên xuống, tiếng Anh, theo kiểu project page của các paper: tiêu đề và tác giả,
+ảnh so sánh, abstract, ba câu hỏi và câu trả lời, sơ đồ pipeline, các bảng kết quả dạng biểu đồ, phần xem tương tác
+12 ảnh (PraNet, Polyp-PVT, PVT-PraNet và SCOPE; từng tầng c0–c3 với các model có tầng), phân tích, hạn chế và BibTeX. Không cần server hay GPU: kết quả ảnh tính
+sẵn từ model thật. Dựng lại (server phải đang chạy engine torch):
+```bat
+python demo\tools\export_static.py
+cd demo\frontend
+npm run build:static
+```
+`export_static.py` gọi đúng API của bản demo rồi ghi vào `demo\frontend\static-public\data\` (có commit), nên số
+trên trang tĩnh trùng với bản chạy thật; script dừng nếu server đang ở chế độ mô phỏng. Kết quả build ra
+`demo\site\` (không commit), đường dẫn tương đối nên đặt ở thư mục con nào cũng chạy, ví dụ GitHub Pages
+`https://<user>.github.io/<repo>/`.
+
+Nội dung chữ và số của trang nằm ở `demo\frontend\src\site\paper.js`, chép từ PDF của paper, mỗi bảng ghi rõ nguồn
+(Table I–VIII); sửa paper thì sửa file này theo. Cũng trong file đó: `links` (arXiv, PDF, code, video; để trống thì nút
+không hiện), `videoEmbed` (link YouTube dạng embed; để trống thì không có mục video) và `bibtex` (bản nháp, thay bằng
+BibTeX của arXiv khi có). Bố cục trang ở `demo\frontend\src\site\Site.jsx`.
 
 ## Test
 

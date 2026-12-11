@@ -7,6 +7,8 @@ from typing import Optional
 import numpy as np
 
 STAGES = ("c0", "c1", "c2", "c3")
+# Model không có tầng trung gian (Polyp-PVT) chỉ trả một mask: đầu ra cuối.
+FINAL_ONLY = ("final",)
 
 
 class ModelNotReady(Exception):
@@ -41,5 +43,5 @@ class Engine:
         return {}
 
     def predict(self, image_path: Path, model_id: str, mask_path: Optional[Path]) -> tuple[np.ndarray, float]:
-        """Trả (masks bool [4, H, W] theo thứ tự c0..c3, thời gian suy luận ms)."""
+        """Trả (masks bool [K, H, W], thời gian suy luận ms). K = 4 (c0..c3) hoặc 1 (chỉ đầu ra cuối)."""
         raise NotImplementedError

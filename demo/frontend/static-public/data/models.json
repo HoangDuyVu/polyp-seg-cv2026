@@ -1,0 +1,58 @@
+[
+ {
+  "id": "pranet",
+  "name": "PraNet",
+  "encoder": "Res2Net-50-v1b",
+  "recipe": "SS-20",
+  "note": "Seed 42, checkpoint chọn theo validation (epoch 16): stage1-controlled-seed42/r0",
+  "paper_mean_dice": 78.67,
+  "has_stages": true,
+  "available": true,
+  "status": "ready",
+  "checkpoint_sha256": "5ec0d68b015cff83dcc06396d1a7d63663cc86f58033a6048cc59c63cbce5ede",
+  "checkpoint_epoch": 16,
+  "error": null
+ },
+ {
+  "id": "polyp-pvt",
+  "name": "Polyp-PVT",
+  "encoder": "PVTv2-B2",
+  "recipe": "MS-100",
+  "note": "Công thức gốc của Polyp-PVT; checkpoint chọn theo validation (epoch 84): 84PolypPVT-best.pth. Đánh giá P1 + P2, không có tầng c0..c3",
+  "paper_mean_dice": 86.27,
+  "has_stages": false,
+  "available": true,
+  "status": "ready",
+  "checkpoint_sha256": "78327363e23b155cf8e02d676b76037df4854dc50048fa8277077d61e950e387",
+  "checkpoint_epoch": 84,
+  "error": null
+ },
+ {
+  "id": "pvt-pranet",
+  "name": "PVT-PraNet",
+  "encoder": "PVTv2-B2",
+  "recipe": "MS-100",
+  "note": "Head tuyến tính của PraNet trên PVTv2-B2; checkpoint chọn theo validation (epoch 94): A-best.pt",
+  "paper_mean_dice": 86.97,
+  "has_stages": true,
+  "available": true,
+  "status": "ready",
+  "checkpoint_sha256": "020ec4961cd88ff8b5eee174ab356fef1a48d6c0f8685a4df62cfe3d2f1423d9",
+  "checkpoint_epoch": 94,
+  "error": null
+ },
+ {
+  "id": "scope",
+  "name": "SCOPE",
+  "encoder": "PVTv2-B2",
+  "recipe": "MS-100",
+  "note": "Checkpoint chọn theo validation (epoch 47): Honly-best.pt",
+  "paper_mean_dice": 87.11,
+  "has_stages": true,
+  "available": true,
+  "status": "ready",
+  "checkpoint_sha256": "fa54e1d84221df15af406c6c73cbc81cb0377802185eb4106d7bfa51f54e748d",
+  "checkpoint_epoch": 47,
+  "error": null
+ }
+]

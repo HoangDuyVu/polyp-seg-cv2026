@@ -3,9 +3,11 @@ import { createContext, createElement, useCallback, useContext, useEffect, useMe
 
 const STORAGE_KEY = 'polyp-demo-lang'
 export const LANGS = ['vi', 'en']
+const STATIC_SITE = import.meta.env.VITE_STATIC === '1'
 
 const vi = {
   'doc.title': 'Demo Polyp Segmentation',
+  'doc.titleStatic': 'Closing the Gap from PraNet to Polyp-PVT',
   'lang.switch': 'Ngôn ngữ',
 
   'nav.aria': 'Màn hình',
@@ -71,6 +73,7 @@ const vi = {
   'tile.dice': 'Dice · {name}',
   'tile.noImage': 'Chưa chọn ảnh',
   'tile.diceSub': 'Tầng {stage} so với ground truth',
+  'tile.diceSubFinal': 'Đầu ra cuối so với ground truth',
   'tile.noGt': 'Không có ground truth',
   'tile.time': 'Thời gian suy luận',
   'tile.timeSub': 'Hai kích thước 352 + 448 và hậu xử lý',
@@ -83,22 +86,25 @@ const vi = {
   'tile.unseen': 'Miền unseen',
   'tile.modelNotReady': 'Model chưa sẵn sàng',
   'tile.stageTime': 'Tầng {stage} · {ms} ms',
-  'tile.delta': 'Chênh lệch Dice (SCOPE − PraNet)',
+  'tile.finalTime': 'Đầu ra cuối · {ms} ms',
+  'tile.delta': 'Chênh lệch Dice (SCOPE − {name})',
   'tile.points': 'điểm',
   'tile.scopeBetter': 'SCOPE tốt hơn trên ảnh này',
-  'tile.pranetBetter': 'PraNet tốt hơn trên ảnh này',
+  'tile.baseBetter': '{name} tốt hơn trên ảnh này',
 
   'segment.viewer': 'Khung xem',
   'segment.paperTitle': 'Dice theo tập (Bảng I)',
-  'segment.paperMore': 'Xem đủ 5 model →',
+  'segment.paperMore': 'Xem cả Polyper →',
   'segment.paperDesc': 'Dice (%) trên toàn bộ tập test, theo paper. Khoảng cách lớn nhất nằm ở miền unseen.',
 
   'compare.title': 'So sánh model trên cùng một ảnh',
+  'compare.baseline': 'So SCOPE với',
+  'compare.finalOnly': ' · đầu ra cuối',
   'compare.notReady': ' — chưa sẵn sàng',
   'compare.howTitle': 'Đọc kết quả thế nào',
   'compare.how': [
     '**Viền xanh ngọc** là dự đoán, **viền vàng đứt** là ground truth của bộ dữ liệu.',
-    'Hai model khác nhau chủ yếu ở **encoder**: PraNet dùng Res2Net-50, SCOPE dùng PVTv2-B2. Khác biệt rõ nhất ở các tập unseen (ColonDB, ETIS).',
+    'Chọn model đặt cạnh SCOPE. **PraNet** khác SCOPE ở encoder (Res2Net-50 so với PVTv2-B2), khác biệt rõ nhất ở các tập unseen (ColonDB, ETIS). **PVT-PraNet** chỉ khác SCOPE ở coarse head. **Polyp-PVT** là decoder khác trên cùng encoder, không có tầng c0–c3 nên luôn hiện đầu ra cuối.',
     'Kéo thanh tầng từ c0 tới c3: viền thường chỉ đổi rất ít, khớp kết luận của paper về reverse attention lúc suy luận.',
     'Dice của một ảnh dao động mạnh; kết luận của paper dựa trên trung bình toàn tập (màn hình Kết quả paper).',
   ],
@@ -113,6 +119,8 @@ const vi = {
   'chart.paperAria': 'Dice theo tập test, Bảng I',
   'chart.mean': 'Mean',
   'chart.bestNote': 'Số đậm: cao nhất mỗi cột.',
+  'chart.axisFrom': 'Trục bắt đầu từ {v}%',
+  'chart.finalOnly': '{name} không có tầng c0–c3 (đánh giá P1 + P2 như code gốc); Dice đầu ra cuối ghi ở cột c3.',
 
   'paper.factMean': 'Dice trung bình · SCOPE',
   'paper.factMeanSub': 'Cao nhất trong 5 model, trung bình 5 tập test',
@@ -122,7 +130,7 @@ const vi = {
   'paper.factSeenSub': 'Trung bình Kvasir, ClinicDB',
   'paper.factUnseen': 'Hơn PraNet · miền unseen',
   'paper.chartTitle': 'Bảng I · Dice theo tập test',
-  'paper.chartAxis': 'Dice foreground (%), trục bắt đầu từ 0',
+  'paper.chartAxis': 'Dice foreground (%)',
   'paper.chartHint': 'Rê chuột lên một nhóm cột để xem số của cả 5 model.',
   'paper.table': 'Bảng số',
   'paper.protocol': 'Giao thức đánh giá',
@@ -135,6 +143,7 @@ const vi = {
 
 const en = {
   'doc.title': 'Polyp Segmentation Demo',
+  'doc.titleStatic': 'Closing the Gap from PraNet to Polyp-PVT',
   'lang.switch': 'Language',
 
   'nav.aria': 'Screens',
@@ -200,6 +209,7 @@ const en = {
   'tile.dice': 'Dice · {name}',
   'tile.noImage': 'No image selected',
   'tile.diceSub': 'Stage {stage} vs. ground truth',
+  'tile.diceSubFinal': 'Final output vs. ground truth',
   'tile.noGt': 'No ground truth',
   'tile.time': 'Inference time',
   'tile.timeSub': 'Two sizes 352 + 448 plus post-processing',
@@ -212,22 +222,25 @@ const en = {
   'tile.unseen': 'Unseen domain',
   'tile.modelNotReady': 'Model not ready',
   'tile.stageTime': 'Stage {stage} · {ms} ms',
-  'tile.delta': 'Dice difference (SCOPE − PraNet)',
+  'tile.finalTime': 'Final output · {ms} ms',
+  'tile.delta': 'Dice difference (SCOPE − {name})',
   'tile.points': 'pts',
   'tile.scopeBetter': 'SCOPE does better on this image',
-  'tile.pranetBetter': 'PraNet does better on this image',
+  'tile.baseBetter': '{name} does better on this image',
 
   'segment.viewer': 'Viewer',
   'segment.paperTitle': 'Dice by dataset (Table I)',
-  'segment.paperMore': 'See all 5 models →',
+  'segment.paperMore': 'Including Polyper →',
   'segment.paperDesc': 'Dice (%) over each full test set, from the paper. The largest gap is on the unseen domain.',
 
-  'compare.title': 'Both models on the same image',
+  'compare.title': 'Two models on the same image',
+  'compare.baseline': 'Compare SCOPE with',
+  'compare.finalOnly': ' · final output',
   'compare.notReady': ' — not ready',
   'compare.howTitle': 'How to read this',
   'compare.how': [
     'The **mint solid outline** is the prediction; the **yellow dashed outline** is the dataset ground truth.',
-    'The two models differ mainly in the **encoder**: PraNet uses Res2Net-50, SCOPE uses PVTv2-B2. The gap is clearest on the unseen sets (ColonDB, ETIS).',
+    'Pick the model shown next to SCOPE. **PraNet** differs from SCOPE in the encoder (Res2Net-50 vs PVTv2-B2); the gap is clearest on the unseen sets (ColonDB, ETIS). **PVT-PraNet** differs from SCOPE only in the coarse head. **Polyp-PVT** is a different decoder on the same encoder; it has no c0–c3 stages, so it always shows its final output.',
     'Move the stage slider from c0 to c3: the outline usually changes very little, matching the paper’s finding on reverse attention at inference.',
     'Dice on a single image varies a lot; the paper’s conclusions rest on full-test-set averages (Paper results screen).',
   ],
@@ -242,6 +255,8 @@ const en = {
   'chart.paperAria': 'Dice by test set, Table I',
   'chart.mean': 'Mean',
   'chart.bestNote': 'Bold: best in each column.',
+  'chart.axisFrom': 'Axis starts at {v}%',
+  'chart.finalOnly': '{name} has no c0–c3 stages (P1 + P2 evaluated, as in the released code); its final Dice is under c3.',
 
   'paper.factMean': 'Mean Dice · SCOPE',
   'paper.factMeanSub': 'Highest of the 5 models, mean of 5 test sets',
@@ -251,7 +266,7 @@ const en = {
   'paper.factSeenSub': 'Mean of Kvasir, ClinicDB',
   'paper.factUnseen': 'Over PraNet · unseen domain',
   'paper.chartTitle': 'Table I · Dice by test set',
-  'paper.chartAxis': 'Foreground Dice (%), axis starts at 0',
+  'paper.chartAxis': 'Foreground Dice (%)',
   'paper.chartHint': 'Hover a group of bars to see all 5 models.',
   'paper.table': 'Numbers',
   'paper.protocol': 'Evaluation protocol',
@@ -276,7 +291,7 @@ function initialLang() {
   } catch {
     // localStorage bị chặn: dùng mặc định
   }
-  return 'vi'
+  return STATIC_SITE ? 'en' : 'vi'  // trang kết quả tĩnh (link trong paper) mặc định tiếng Anh
 }
 
 const I18nContext = createContext(null)
@@ -290,7 +305,7 @@ export function I18nProvider({ children }) {
   }, [])
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = DICTS[lang]['doc.title']
+    document.title = DICTS[lang][STATIC_SITE ? 'doc.titleStatic' : 'doc.title']
   }, [lang])
   const value = useMemo(() => ({
     lang,

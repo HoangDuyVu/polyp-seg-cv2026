@@ -14,14 +14,14 @@ import cv2
 import numpy as np
 
 from ..postprocess import binarize_gt
-from .base import STAGES, Engine
+from .base import FINAL_ONLY, STAGES, Engine
 
 
 class MockEngine(Engine):
     name = "mock"
 
-    def __init__(self, model_ids: list[str]):
-        self.model_ids = model_ids
+    def __init__(self, model_ids: list[str], final_only: tuple[str, ...] = ()):
+        self.model_ids, self.final_only = model_ids, set(final_only)
 
     def device(self) -> str:
         return "cpu"
@@ -52,6 +52,8 @@ class MockEngine(Engine):
             moved = cv2.dilate(moved, kernel) if rng.random() < 0.5 else cv2.erode(moved, kernel)
             masks.append(moved > 0)
         time.sleep(0.2)  # để giao diện kịp hiện trạng thái đang chạy
+        if model_id in self.final_only:
+            masks = masks[-1:]
         return np.stack(masks), (time.perf_counter() - start) * 1000
 
     @staticmethod

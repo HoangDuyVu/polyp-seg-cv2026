@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 
 from .config import DEMO_DIR, load_config
-from .engines.base import STAGES, Engine, EngineError, ModelNotReady
+from .engines.base import FINAL_ONLY, STAGES, Engine, EngineError, ModelNotReady
 from .postprocess import area_ratio, binarize_gt, dice, mask_to_contours
 from .samples import SampleStore
 
@@ -44,7 +44,8 @@ state = State()
 def build_engine(config: dict, model_ids: list[str]) -> Engine:
     if config["engine"] == "mock":
         from .engines.mock import MockEngine
-        return MockEngine(model_ids)
+        final_only = tuple(m["id"] for m in config["models"] if m.get("has_stages", True) is False)
+        return MockEngine(model_ids, final_only)
     from .engines.torch_engine import TorchEngine
     torch_config = config.get("torch") or {}
     for key in ("python", "team_root"):
@@ -142,10 +143,10 @@ def save_upload(file: UploadFile) -> tuple[Path, int, int]:
     return path, picture.shape[1], picture.shape[0]
 
 
-def stage_blocks(masks: np.ndarray, gt: Optional[np.ndarray]) -> dict:
+def stage_blocks(names: tuple, masks: np.ndarray, gt: Optional[np.ndarray]) -> dict:
     return {stage: dict(contours=mask_to_contours(mask), area_ratio=area_ratio(mask),
                         dice=dice(mask, gt) if gt is not None else None)
-            for stage, mask in zip(STAGES, masks)}
+            for stage, mask in zip(names, masks)}
 
 
 def run_model(model_id: str, image_path: Path, mask_path: Optional[Path], gt: Optional[np.ndarray],
@@ -155,10 +156,12 @@ def run_model(model_id: str, image_path: Path, mask_path: Optional[Path], gt: Op
             masks, time_ms = state.engine.predict(image_path, model_id, mask_path)
     except (ModelNotReady, EngineError) as error:
         raise HTTPException(503, str(error))
-    if masks.shape != (len(STAGES), *shape):
-        raise HTTPException(503, f"Kích thước mask không khớp ảnh: {masks.shape} so với {shape}")
-    return dict(model=model_id, time_ms=round(time_ms, 1), final_stage=STAGES[-1],
-                stages=stage_blocks(masks, gt))
+    # Model có tầng trả c0..c3; model không có tầng (has_stages: false) chỉ trả đầu ra cuối.
+    names = STAGES if state.models[model_id].get("has_stages", True) else FINAL_ONLY
+    if masks.shape != (len(names), *shape):
+        raise HTTPException(503, f"Kích thước mask không khớp: {masks.shape}, cần {(len(names), *shape)}")
+    return dict(model=model_id, time_ms=round(time_ms, 1), final_stage=names[-1],
+                stages=stage_blocks(names, masks, gt))
 
 
 @app.post("/api/predict")

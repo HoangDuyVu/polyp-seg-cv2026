@@ -27,7 +27,7 @@ export default function SegmentScreen(props) {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label={t('tile.dice', { name: info?.name || '' })} accent={seriesColor(model)} loading={loading}
           value={view ? (gt ? fmtPct(current?.dice) : '—') : null} unit="%"
-          sub={!view ? t('tile.noImage') : gt ? t('tile.diceSub', { stage: displayStage }) : t('tile.noGt')} />
+          sub={!view ? t('tile.noImage') : gt ? t(info?.has_stages === false ? 'tile.diceSubFinal' : 'tile.diceSub', { stage: displayStage }) : t('tile.noGt')} />
         <StatTile label={t('tile.time')} loading={loading} value={block ? block.time_ms.toFixed(0) : null} unit="ms"
           sub={block ? t('tile.timeSub') : t('tile.noImage')} />
         <StatTile label={t('tile.area')} loading={loading} value={current ? fmtPct(current.area_ratio) : null} unit="%"
@@ -68,7 +68,7 @@ export default function SegmentScreen(props) {
             <button type="button" onClick={goPaper} className="rounded-lg px-2 py-1 text-[13px] font-semibold text-primary hover:bg-primary-soft">{t('segment.paperMore')}</button>
           </div>
           <p className="mb-3 text-[12px] text-ink-soft">{t('segment.paperDesc')}</p>
-          <PaperChart rows={PAPER_ROWS.filter((r) => r.id === 'pranet' || r.id === 'scope')} height={230} width={580} />
+          <PaperChart rows={PAPER_ROWS.filter((r) => r.id !== 'polyper')} height={230} width={580} />
         </section>
       </div>
     </>

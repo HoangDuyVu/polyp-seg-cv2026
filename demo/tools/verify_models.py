@@ -3,9 +3,12 @@
 Chạy từ gốc repo, trên máy có GPU và checkpoint:
     python -m demo.tools.verify_models
 
-Với mỗi ảnh mẫu có `recorded_dice_352_448` trong samples/manifest.json (lấy từ
-results/qualitative-two-scale-v1 của nhóm), script chạy model qua đúng đường mà server dùng
+Với mỗi ảnh mẫu có `recorded_dice_352_448` trong samples/manifest.json, script chạy model qua đúng đường mà server dùng
 (TorchEngine -> model_worker.py) và so Dice của đầu ra cuối c3 với giá trị đã ghi.
+
+Nguồn số đã ghi (đầu ra cuối, test 352/448, ngưỡng 0.5):
+  scope, pranet, polyp-pvt: results/qualitative-two-scale-v1/{,v2/}<model>.json (cùng đường code với Hình 3)
+  pvt-pranet: results/A-Honly-best-vs-last-2026-11-24/per-image.csv (A-best, final, 352/448, 0.5)
 """
 from __future__ import annotations
 

@@ -12,11 +12,12 @@ export function stageOf(block, stage, modelInfo) {
 
 export function stageSeries(view, models) {
   if (!view) return []
-  return view.result.results.map((r) => ({
-    id: r.model,
-    name: models.find((m) => m.id === r.model)?.name || r.model,
-    values: Object.fromEntries(STAGES.map((s) => [s, r.stages[s]?.dice ?? 0])),
-  }))
+  return view.result.results.map((r) => {
+    const name = models.find((m) => m.id === r.model)?.name || r.model
+    // Model không có tầng (Polyp-PVT) chỉ có đầu ra cuối: không vẽ đường c0..c3.
+    if (!STAGES.every((s) => r.stages[s])) return { id: r.model, name, finalOnly: true, final: r.stages[r.final_stage]?.dice ?? 0 }
+    return { id: r.model, name, values: Object.fromEntries(STAGES.map((s) => [s, r.stages[s]?.dice ?? 0])) }
+  })
 }
 
 export function datasetTile(view, t) {

@@ -34,7 +34,9 @@ def client(tmp_path_factory):
     config = root / "config.yaml"
     config.write_text("engine: mock\nupload_max_mb: 1\nsamples_dir: samples\nmodels:\n"
                       "  - {id: scope, name: SCOPE, paper_mean_dice: 87.11}\n"
-                      "  - {id: pranet, name: PraNet, paper_mean_dice: 78.67}\n", encoding="utf-8")
+                      "  - {id: pranet, name: PraNet, paper_mean_dice: 78.67}\n"
+                      "  - {id: polyp-pvt, name: Polyp-PVT, paper_mean_dice: 86.27, has_stages: false}\n",
+                      encoding="utf-8")
     import os
     os.environ["DEMO_CONFIG"], os.environ["DEMO_ENGINE"] = str(config), "mock"
     from demo.backend.main import app
@@ -45,9 +47,9 @@ def client(tmp_path_factory):
 def test_health_models_samples(client):
     health = client.get("/api/health").json()
     assert health["status"] == "ok" and health["engine"] == "mock"
-    assert health["models_loaded"] == ["scope", "pranet"]
+    assert health["models_loaded"] == ["scope", "pranet", "polyp-pvt"]
     models = client.get("/api/models").json()
-    assert [m["id"] for m in models] == ["scope", "pranet"] and all(m["available"] for m in models)
+    assert [m["id"] for m in models] == ["scope", "pranet", "polyp-pvt"] and all(m["available"] for m in models)
     samples = client.get("/api/samples").json()
     assert {s["domain"] for s in samples} == {"seen", "unseen"}
     assert samples[1]["width"] == 1225 and samples[1]["height"] == 966 and samples[1]["has_gt"]
@@ -61,6 +63,17 @@ def test_sample_files(client):
     assert max(picture.shape[:2]) == 256
     assert client.get("/api/samples/nope/image").status_code == 404
     assert client.get("/api/samples/..%2Fconfig/image").status_code == 404
+
+
+def test_predict_final_only_model(client):
+    """Model không có tầng (Polyp-PVT) chỉ trả đầu ra cuối, dưới khoá "final"."""
+    models = {m["id"]: m for m in client.get("/api/models").json()}
+    assert models["polyp-pvt"]["has_stages"] is False and models["scope"]["has_stages"] is True
+    body = client.post("/api/predict", data={"sample_id": "s0", "models": "polyp-pvt,scope"}).json()
+    pvt, scope = body["results"]
+    assert list(pvt["stages"]) == ["final"] and pvt["final_stage"] == "final"
+    assert 0 <= pvt["stages"]["final"]["dice"] <= 1
+    assert list(scope["stages"]) == ["c0", "c1", "c2", "c3"]
 
 
 def test_predict_sample(client):
