@@ -5,7 +5,9 @@
 Tung-Duong Le-Duc, Thanh-Nhan Nguyen, Duy-Vu Hoang — University of Science, VNU-HCM, Ho Chi Minh City, Vietnam
 
 [Project page](https://hoangduyvu.github.io/polyp-seg-cv2026) ·
-[Checkpoints on Hugging Face](https://huggingface.co/tduongvn/scope-polyp)
+[Checkpoints on Hugging Face](https://huggingface.co/tduongvn/scope-polyp) ·
+[Demo video](https://www.youtube.com/watch?v=9UL7eeDJsC0) ·
+[Web demo source](https://github.com/HoangDuyVu/polyp-seg-cv2026/tree/feat/web-demo)
 
 Code of the paper for its two final models. This repository contains a self-contained, tested
 implementation of these models, their training recipe and the evaluation protocol, so that
@@ -162,6 +164,19 @@ mask = c3 >= 0
 
 For deployment the RSH can be replaced by its folded form (`model.head = model.head.fold()`,
 in eval mode), which gives identical logits with fewer parameters.
+
+## Web demo
+
+The interactive web demo shown in the [demo video](https://www.youtube.com/watch?v=9UL7eeDJsC0)
+(upload or pick a colonoscopy image, compare PraNet, Polyp-PVT, PVT-PraNet and SCOPE, and step
+through the coarse-to-fine outputs `c0` to `c3`) is not part of `main`. Its source code, a
+FastAPI backend and a web frontend, is on the
+[`feat/web-demo`](https://github.com/HoangDuyVu/polyp-seg-cv2026/tree/feat/web-demo) branch,
+in the `demo/` folder; see `demo/README.md` there for setup and usage:
+
+```bash
+git clone -b feat/web-demo https://github.com/HoangDuyVu/polyp-seg-cv2026 polyp-seg-demo
+```
 
 ## Verification
 
