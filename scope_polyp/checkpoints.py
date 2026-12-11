@@ -47,7 +47,7 @@ def from_pretrained(name: str, repo_id: str = HF_REPO_ID, revision: str | None =
                     cache_dir: str | None = None, token: str | bool | None = None) -> CoarseToFineNet:
     """Download a released checkpoint (``pvt-pranet`` or ``scope``) and return the model in eval mode.
 
-    The repository is private: authenticate first with ``hf auth login`` or pass ``token``.
+    ``token`` is needed only for a private mirror of the repository.
     """
     from huggingface_hub import hf_hub_download
     if name not in RELEASES:

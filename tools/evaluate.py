@@ -2,7 +2,7 @@
 
 Examples
 --------
-    # released checkpoints from the (private) Hugging Face repository
+    # released checkpoints from the Hugging Face repository
     python tools/evaluate.py --release scope --data-root data --out results/scope
     python tools/evaluate.py --release pvt-pranet --data-root data --out results/pvt-pranet --check
 

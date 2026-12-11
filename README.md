@@ -22,7 +22,7 @@ the unweighted mean over datasets.
 | PVT-PraNet | 92.83 | 91.44 | 89.82 | 81.03 | 79.73 | 86.97 | 86.55 |
 | SCOPE | 92.66 | 93.25 | 89.80 | 80.82 | 79.00 | **87.11** | 87.01 |
 
-Released checkpoints (private Hugging Face repository
+Released checkpoints (Hugging Face repository
 [`tduongvn/scope-polyp`](https://huggingface.co/tduongvn/scope-polyp)):
 
 | Model | Coarse head | Head parameters | Total parameters | Selected epoch | Internal validation |
@@ -58,7 +58,6 @@ CUDA version from <https://pytorch.org/get-started/locally>, then:
 
 ```bash
 pip install -r requirements.txt
-hf auth login        # access to the private Hugging Face repository
 ```
 
 The released runs used PyTorch 2.11.0 (CUDA 12.8) on an NVIDIA GeForce RTX 5060 (8 GB).
