@@ -1,20 +1,19 @@
-name: polyp
+# Conda environment for the reproduction package.
+#   conda env create -f environment.yml && conda activate scope-polyp
+# The CUDA 12.8 wheels (cu128) are required for RTX 50-series GPUs and also run on older
+# GPUs; choose another index from https://pytorch.org/get-started/locally if needed.
+name: scope-polyp
 channels:
   - conda-forge
 dependencies:
   - python=3.10
   - pip
   - pip:
-      # RTX 50-series (Blackwell, vd. RTX 5060) cần wheel CUDA 12.8 trở lên (cu128).
-      # cu128 cũng chạy được trên GPU đời cũ như T4 (Kaggle). Xem pytorch.org/get-started/locally
       - --extra-index-url https://download.pytorch.org/whl/cu128
       - torch>=2.7
-      - torchvision>=0.22
-      - albumentations
-      - opencv-python-headless
-      - numpy
-      - pandas
-      - tqdm
-      - tensorboard
-      - pyyaml
-# Khi môi trường đã chạy ổn trên server, pin version bằng: pip freeze > requirements.lock.txt
+      - numpy>=1.24
+      - pillow>=10.0
+      - pyyaml>=6.0
+      - safetensors>=0.4
+      - huggingface_hub>=0.23
+      - pytest>=7
